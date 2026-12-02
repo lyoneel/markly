@@ -115,7 +115,9 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 - **Breaking:** The package is flattened to a single root package `markly`, the module is renamed to `gitlab.com/lyoneel/markly`, and the leftover subdirectory is gone. To upgrade, import `gitlab.com/lyoneel/markly` instead of the former subpackage path.
 - markly now depends on dirly (the renamed directory library), and the documentation refers to it by its new name.
 
-## [1.1.0] - 2026-08-14
+## 1.1.0 - 2026-08-14
+
+_No git tag exists for this release._
 
 ### Added
 
@@ -129,7 +131,9 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 - Documentation for document manipulation and folder options.
 - Test coverage for document manipulation and folder options.
 
-## [1.0.0] - 2026-08-10
+## 1.0.0 - 2026-08-10
+
+_No git tag exists for this release._
 
 ### Added
 
