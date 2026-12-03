@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-03
+
 ### Added
 
 - `min_items: N` on a `list` or `objects` field in a `validate` schema sets the smallest number of items the field may hold; a shorter list fails with `<field> must hold at least N items`. The default is no floor, so existing schemas keep their behaviour.
@@ -151,7 +153,8 @@ _No git tag exists for this release._
 - Batch read and write operations.
 - Pluggable YAML frontmatter serializer.
 
-[Unreleased]: https://gitlab.com/lyoneel/markly/-/compare/v1.8.1...HEAD
+[Unreleased]: https://gitlab.com/lyoneel/markly/-/compare/v1.9.0...HEAD
+[1.9.0]: https://gitlab.com/lyoneel/markly/-/compare/v1.8.1...v1.9.0
 [1.8.1]: https://gitlab.com/lyoneel/markly/-/compare/v1.8.0...v1.8.1
 [1.8.0]: https://gitlab.com/lyoneel/markly/-/compare/v1.7.1...v1.8.0
 [1.7.1]: https://gitlab.com/lyoneel/markly/-/compare/v1.6.0...v1.7.1
