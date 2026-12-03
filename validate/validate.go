@@ -103,6 +103,9 @@ func (s *Schema) ValidateDocument(name string, data map[string]any) []Issue {
 			if !ok {
 				add(field.Name, fmt.Sprintf("%s must be a list", field.Name))
 			} else {
+				if field.MinItems > 0 && len(items) < field.MinItems {
+					add(field.Name, fmt.Sprintf("%s must hold at least %d items", field.Name, field.MinItems))
+				}
 				for _, item := range items {
 					str, isStr := item.(string)
 					if !isStr || strings.TrimSpace(str) == "" {
@@ -144,6 +147,9 @@ func (s *Schema) ValidateDocument(name string, data map[string]any) []Issue {
 			if !ok {
 				add(field.Name, fmt.Sprintf("%s must be a list", field.Name))
 			} else {
+				if field.MinItems > 0 && len(items) < field.MinItems {
+					add(field.Name, fmt.Sprintf("%s must hold at least %d items", field.Name, field.MinItems))
+				}
 				for i, item := range items {
 					m, isMap := item.(map[string]any)
 					if !isMap || len(m) == 0 {

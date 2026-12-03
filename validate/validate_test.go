@@ -198,6 +198,84 @@ func TestValidateDocumentShapes(t *testing.T) {
 	}
 }
 
+func TestLoadSchemaMinItems(t *testing.T) {
+	schema, err := LoadSchema("testdata/schema-minitems.md")
+	if err != nil {
+		t.Fatalf("LoadSchema: %v", err)
+	}
+	for _, field := range schema.Fields {
+		switch field.Name {
+		case "candidates":
+			if field.MinItems != 1 {
+				t.Errorf("candidates MinItems = %d, want 1", field.MinItems)
+			}
+		case "tags":
+			if field.MinItems != 2 || !field.Inline {
+				t.Errorf("tags MinItems = %d, Inline = %v, want 2 and true", field.MinItems, field.Inline)
+			}
+		case "sources":
+			if field.MinItems != 1 {
+				t.Errorf("sources MinItems = %d, want 1", field.MinItems)
+			}
+		}
+	}
+}
+
+func TestValidateDocumentMinItems(t *testing.T) {
+	schema, err := LoadSchema("testdata/schema-minitems.md")
+	if err != nil {
+		t.Fatalf("LoadSchema: %v", err)
+	}
+
+	good := map[string]any{
+		"candidates": []any{"one"},
+		"tags":       []any{"a", "b"},
+		"sources":    []any{map[string]any{"name": "n", "url": "u"}},
+	}
+	if issues := schema.ValidateDocument("x.md", good); len(issues) != 0 {
+		t.Errorf("good document produced issues: %v", issues)
+	}
+
+	tests := []struct {
+		name      string
+		field     string
+		value     any
+		wantField string
+		wantPart  string
+	}{
+		{name: "list below min_items", field: "candidates", value: []any{}, wantField: "candidates", wantPart: "candidates must hold at least 1 items"},
+		{name: "list at min_items", field: "candidates", value: []any{"one"}, wantField: "", wantPart: ""},
+		{name: "inline list below min_items", field: "tags", value: []any{"a"}, wantField: "tags", wantPart: "tags must hold at least 2 items"},
+		{name: "objects below min_items", field: "sources", value: []any{}, wantField: "sources", wantPart: "sources must hold at least 1 items"},
+		{name: "objects at min_items", field: "sources", value: []any{map[string]any{"name": "n", "url": "u"}}, wantField: "", wantPart: ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := map[string]any{}
+			for k, v := range good {
+				data[k] = v
+			}
+			data[tt.field] = tt.value
+			issues := schema.ValidateDocument("x.md", data)
+			if tt.wantPart == "" {
+				if len(issues) != 0 {
+					t.Errorf("value %v produced issues: %v", tt.value, issues)
+				}
+				return
+			}
+			found := false
+			for _, issue := range issues {
+				if issue.Field == tt.wantField && contains(issue.Reason, tt.wantPart) {
+					found = true
+				}
+			}
+			if !found {
+				t.Errorf("value %v produced issues %v, want field %q reason containing %q", tt.value, issues, tt.wantField, tt.wantPart)
+			}
+		})
+	}
+}
+
 func TestValidateDocumentMissingRequired(t *testing.T) {
 	schema, err := LoadSchema("testdata/schema-threads.md")
 	if err != nil {

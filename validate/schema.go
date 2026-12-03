@@ -1,9 +1,9 @@
 // Package validate implements a schema-driven validator for markdown
 // frontmatter. A schema is a markdown file whose YAML frontmatter
-// carries a fields map (required, shape, values, keys, from) and an
-// optional config map of format constants. Domain-specific shapes stay
-// caller-side through ShapeFunc registration; the package knows
-// fields, shapes, and vocabularies only.
+// carries a fields map (required, shape, values, keys, from, min_items)
+// and an optional config map of format constants. Domain-specific
+// shapes stay caller-side through ShapeFunc registration; the package
+// knows fields, shapes, and vocabularies only.
 package validate
 
 import (
@@ -38,6 +38,7 @@ type Field struct {
 	From     string   // vocabulary reference resolved against the schema location
 	Keys     []string // required keys, object and objects shapes
 	Inline   bool     // YAML style rule: flow sequences, flow mappings, no block scalars
+	MinItems int      // minimum item count, list and objects shapes; 0 means no floor
 }
 
 // Schema is a loaded schema: the ordered field rules, the config
@@ -111,6 +112,7 @@ func LoadSchema(path string) (*Schema, error) {
 			field.Shape = "string"
 		}
 		field.Inline, _ = rules["inline"].(bool)
+		field.MinItems, _ = rules["min_items"].(int)
 		if from, _ := rules["from"].(string); from != "" {
 			field.From = from
 		}
