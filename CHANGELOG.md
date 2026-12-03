@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Added
+
+- `min_items: N` on a `list` or `objects` field in a `validate` schema sets the smallest number of items the field may hold; a shorter list fails with `<field> must hold at least N items`. The default is no floor, so existing schemas keep their behaviour.
+
 ### Changed
 
 - CI refreshes the pinned `golang:1.26.11` image digest to `sha256:dd1390438221f8eeb6ac8d2c298a22a55a7212a09d2e66bee100f6103e036d62` (2026-11-24 rebuild, still Go 1.26.11).
