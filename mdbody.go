@@ -34,10 +34,12 @@ func (md *MDFile) bodyLines() []string {
 	return strings.Split(md.content.RawBody, "\n")
 }
 
-// applyBodyLines joins the lines back into the body and marks the
-// content as the serialization source.
+// applyBodyLines joins the lines back into the body and rebuilds the
+// heading list from that text. The previous list described the body
+// before the edit.
 func (md *MDFile) applyBodyLines(lines []string) {
 	md.content.RawBody = strings.Join(lines, "\n")
+	md.content.Headings = md.headingsFromBody(md.content.RawBody)
 }
 
 // frontmatterLineCount returns the number of file lines occupied by
@@ -126,13 +128,57 @@ func (md *MDFile) RemoveLine(line int) error {
 	return nil
 }
 
-// SetBody replaces the whole body text.
+// SetBody replaces the whole body text and rebuilds the heading list
+// from it.
 func (md *MDFile) SetBody(body string) {
 	if md.content == nil {
-		md.content = &MDContent{Headings: make([]*MDHeading, 0)}
+		md.content = &MDContent{}
 	}
 	md.content.RawBody = body
-	md.content.Headings = make([]*MDHeading, 0)
+	md.content.Headings = md.headingsFromBody(body)
+}
+
+// headingsFromBody is the heading list of a body, in read order. Line
+// numbers are 1-based within the body. A heading inside a fence is kept
+// unless the file was opened fence-aware.
+func (md *MDFile) headingsFromBody(body string) []*MDHeading {
+	if body == "" {
+		return []*MDHeading{}
+	}
+	lines := strings.Split(body, "\n")
+	headings := make([]*MDHeading, 0)
+	var current *MDHeading
+	fenced := false
+	for i, line := range lines {
+		lineNo := i + 1
+		if md.isFenceLine(line) {
+			fenced = !fenced
+			if current != nil {
+				current.ToLine = lineNo
+			}
+			continue
+		}
+		if md.fenceAware && fenced {
+			if current != nil {
+				current.ToLine = lineNo
+			}
+			continue
+		}
+		if level, text := md.isHeading(line); level > 0 {
+			current = &MDHeading{
+				Level:    level,
+				Text:     strings.TrimSpace(text),
+				FromLine: lineNo,
+				ToLine:   lineNo,
+			}
+			headings = append(headings, current)
+			continue
+		}
+		if current != nil {
+			current.ToLine = lineNo
+		}
+	}
+	return headings
 }
 
 // lineAt returns the body-relative index of an absolute file line

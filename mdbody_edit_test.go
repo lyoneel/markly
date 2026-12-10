@@ -61,6 +61,25 @@ func TestLineOutOfRangeErrors(t *testing.T) {
 	}
 }
 
+func TestAppendLineRefreshesHeadings(t *testing.T) {
+	md := NewMDFileFromString("---\ntitle: T\n---\n\n# Old\n")
+	if _, err := md.GetContent(); err != nil {
+		t.Fatal(err)
+	}
+	if err := md.AppendLine("## Added"); err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, heading := range md.content.Headings {
+		if heading.Text == "Added" && heading.Level == 2 {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("heading list after AppendLine = %#v, want Added", md.content.Headings)
+	}
+}
+
 func TestSetBody(t *testing.T) {
 	md := NewMDFileFromString(threeLineFM)
 	md.SetBody("fresh\nbody")
