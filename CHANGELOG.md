@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Fixed
+
+- Body edits rebuild the heading list (`MDContent.Headings` from `GetContent`) from the edited body. `AppendLine`, `InsertLine`, `RemoveLine`, and the other edits that rewrite the body (`RemoveFirstH1`, `SetFirstHeading`, `SetSectionHeading`, `SetSectionBullet`, `InsertLineUnderHeading`, `SetCheckboxMarker`, and `RewriteCheckboxTitle`) left the heading list describing the previous body, and `SetBody` left it empty.
+
 ## [1.9.0] - 2026-12-03
 
 ### Added
